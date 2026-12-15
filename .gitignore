@@ -1,0 +1,7 @@
+/build/
+/episodes/*/example/build/
+/episodes/*/example/.yup/
+/work/
+/out/
+node_modules/
+.DS_Store

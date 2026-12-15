@@ -1,0 +1,9 @@
+# Copyright (c) 2026 - kunitoki@gmail.com
+configure:
+    cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+
+build target:
+    cmake --build build --target {{quote(target)}} --parallel 6
+
+test: (build "gain_tests")
+    ./build/gain_tests

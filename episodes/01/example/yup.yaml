@@ -1,0 +1,19 @@
+manifest: 1
+project:
+  name: gain
+  version: 0.1.0
+  company: YUP
+  bundleId: audio.yup.StereoGain
+  url: https://github.com/kunitoki/yup
+plugin:
+  name: StereoGain
+  bundleId: audio.yup.StereoGain
+  description: Adjustable stereo gain
+yup:
+  git: https://github.com/kunitoki/yup.git
+  rev: 7ba2d41b0b14dca4aa36b00fdc54e18ead4649f5
+dependencies:
+  yup_gui:
+  yup_gui_theme:
+  yup_audio_processors:
+  yup_audio_gui:

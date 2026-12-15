@@ -1,0 +1,34 @@
+# From JUCE to YUP: build a stereo delay
+
+Produce six English, presenter-free 1080p YouTube episodes for JUCE developers. Start with a working gain effect and grow the same project into a stereo delay. Generate motion graphics, narration, captions and edits locally. Record the real terminal, compiled standalone app and VST3 in REAPER on macOS. Stop after the finished pilot for manual approval.
+
+## Starting point
+
+- The tutorial uses `yup new gain --template plugin --no-git`, then the companion manifest and `yup sync`. `yup.lock` pins public YUP revision `7ba2d41b0b14dca4aa36b00fdc54e18ead4649f5`. Follow `docs/build-system/building-plugins.md` for `yup_audio_plugin`, shared sources and wrapper targets.
+- Open each episode with the reusable Y! animation and title over two bars of TheDailyGlitch's “Jazzy Glitch”. Duck the bed for narration and remove it from A/B demonstrations. Draw stereo sample ranges from the real recordings; do not scale up the GitHub banner.
+- Start with the complete gain processor in `docs/audio/processors.md` and the factory in `docs/audio/plugin-client.md`. `examples/plugin` is an output-only synth: reuse its build and editor patterns, not its bus layout or synth flags. No existing end-to-end video pipeline was found in the searched project sources.
+- Both Release wrappers built on macOS. The stereo impulse test passed for 1, 17 and 512 frames. Tooling uses `~/Applications/REAPER.app` with a dedicated profile per take. Check the README for the capture permissions and review gate.
+
+## Episode arc
+
+| Episode | JUCE-to-YUP lesson | Proof on screen and in audio |
+| --- | --- | --- |
+| 1. Building a Gain Plugin | Show the CLI, CMake excerpts and wrapper graph. Register Gain, connect the editor and prepare a 20 ms `SmoothedValue` ramp before applying it in `processBlock`. | Compare bypass with 0.5 gain, then 0.5 with unity in REAPER. End with music returning and a 6.5-second fade to black. |
+| 2. Make gain move | Contrast APVTS habits with YUP parameter IDs, ranges, automation events and `SmoothedValue`. | Animate a gain ramp against real REAPER automation and compare a step with a smoothed change. |
+| 3. The first echo | Explain sample rate, preparation, per-channel delay memory and `flush()`. Evaluate YUP's `FractionallyAddressedDelay` against a fixed impulse before choosing it. | Animate the path of an impulse over the measured waveform; isolate left and right echoes. |
+| 4. Shape the repeats | Add independent delay times, dry/wet mix, bounded feedback, safe time changes and tail reporting. | Show feedback decay and compare dry, single echo and stereo repeats on one original loop. |
+| 5. Connect the editor | Map JUCE attachments to YUP editor bindings, theme and host gestures. | Capture the actual UI following automation and a control writing back to REAPER. |
+| 6. Reopen the session | Map state callbacks to `DataTree`, handle defaults and invalid state, verify both wrappers. | Save, close, reopen and compare restored settings and audio; finish with a clean-build walkthrough. |
+
+## Implementation todos
+
+1. **Prove local production first.** Compare the four local Kokoro-82M samples with `just voices`. Start with `af_heart` and check pronunciation of YUP, JUCE, CMake and VST3. Use local Remotion/TypeScript for reusable animated scenes and FFmpeg for audio and delivery. Confirm renderer and voice usage terms before publication. No cloud uploads.
+2. **Build the pilot project.** Keep each standalone C++ project under `episodes/<number>/example`, beside its scene and music manifest. Share only the production tooling in `tools/`. Verify `just configure`, `just build gain_standalone_plugin`, `just build gain_vst3_plugin` and `just test` from the example root. Test both channels, silence, variable block sizes and gain changes.
+3. **Automate authentic capture.** Use an isolated macOS recording account or profile, fixed display settings, a clean terminal and a dedicated REAPER project. Get screen recording and any required Accessibility permissions once. Confirm supported REAPER launch and Lua ReaScript invocation on the installed version. Load the exact staged VST3, import a generated original stereo loop, open FX, control bypass, render dry/wet WAVs and signal readiness for window capture. Automate standalone launch and capture too. Check plugin identity, nonblank frames and render levels. Stop on dialogs, timeouts, failed scans or missing assets; never substitute mock screenshots or overwrite personal sessions. Prove repeatability on a second run.
+4. **Generate the edit from evidence.** Keep one scene manifest per episode under `episodes/` linking narration, source symbols, command records, captures, WAVs and animation cues. Run the actual recipes, retain exit status and output, and extract short highlighted excerpts from the same built checkpoint. Generate scripts around what changed, why, the JUCE equivalent and the observable result. Check claims against code and recordings. Reject stale inputs using checkpoint and asset hashes. Exclude private paths and notifications at capture time.
+5. **Render and review the pilot.** Follow the title with the CLI bootstrap, narrated CMake lines and the format graph. Show Gain setup, smoothing, processing, the build and the standalone window. Compare half gain with unity in REAPER and tee up automation before the postroll. Time scenes to generated narration clips; derive sentence captions from the same text and measured audio. Pause speech for A/B playback and preserve relative gain. Use a consistent palette, legible crops and restrained transitions. Export 1920x1080 H.264/AAC MP4, SRT, transcript, chapters, thumbnail and companion source instructions via a local `just episode 01` recipe. Check streams, sync, clipping, caption fit, readability and replayability. Require manual approval of voice, pacing, accuracy and audio before expanding.
+6. **Produce episodes 2-6.** Reuse the approved workflow and add only the scenes each lesson needs. Test automation boundaries, impulse timing at multiple sample rates, stereo isolation, feedback decay/reset, editor sync and state recall as introduced. Re-render changed scenes and downstream assets only when needed. Package each episode with its runnable checkpoint and exact commands. Publishing and cloud services are outside scope.
+
+## Acceptance and constraints
+
+A viewer can reproduce each result without unpublished edits. Every command shown ran successfully, every code insert comes from the matching source, every screenshot comes from the running software, and every audio comparison uses actual output. Illustrative animations are distinct from captured evidence. One-time machine permissions, licensing and pilot approval remain human steps. If unattended REAPER control cannot be verified, report the blocker before producing the series rather than silently switching to manual footage.

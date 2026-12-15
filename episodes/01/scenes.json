@@ -1,0 +1,236 @@
+{
+  "music": {
+    "file": "Released/Jazzy_Glitch_Single/Jazzy Glitch.wav",
+    "bpm": 94
+  },
+  "scenes": [
+  {
+    "chapter": "Building a Gain Plugin",
+    "title": "Building a Gain Plugin",
+    "kind": "preroll",
+    "lines": []
+  },
+  {
+    "title": "Listen for the level change",
+    "kind": "compare",
+    "lines": [
+      "Here's a track in REAPER. I'll play it with the plugin bypassed, then switch it on.",
+      "Hear that drop? That's half gain. Let's make it adjustable without introducing clicks when we turn the knob."
+    ]
+  },
+  {
+    "chapter": "Start with yup-cli",
+    "title": "Create the plugin project",
+    "kind": "bootstrap",
+    "focus": [0, 2, 2],
+    "lines": [
+      "Start in an empty folder. On this Mac I have Xcode, CMake, Ninja, Git and just. The YUP command line tool is installed as yup. Check the version first.",
+      "Run yup new gain with the plugin template. It creates a directory called gain. I'm skipping Git initialization because this example lives inside the tutorial repository.",
+      "Open the gain folder. The template starts as an instrument. For the rest of this lesson, use the companion project's shorter manifest, CMake file and just file, plus its source and test folders."
+    ]
+  },
+  {
+    "title": "Name the target and the plugin",
+    "kind": "code",
+    "file": "yup.yaml",
+    "start": "project:",
+    "count": 9,
+    "show": [[0,1], [6,7], [6,8]],
+    "lines": [
+      "Here's the shortened manifest in the companion project. Keep the project name as gain. That name prefixes the targets we'll build.",
+      "Under plugin, set the display name to Stereo Gain. That's the name we'll search for in REAPER. It doesn't need to match the target prefix.",
+      "Give the effect a unique bundle identifier. Use your own domain if you distribute it, and keep that identifier stable so existing sessions can find it."
+    ]
+  },
+  {
+    "title": "Pin the framework",
+    "kind": "sync",
+    "show": [[0], [2,3]],
+    "lines": [
+      "After editing the manifest, run yup sync from the project root.",
+      "Keep the lock file and the generated CMake bootstrap with your source. Together they let someone else build against the same YUP revision."
+    ]
+  },
+  {
+    "chapter": "CMake essentials",
+    "title": "Read the lock from CMake",
+    "kind": "code",
+    "file": "CMakeLists.txt",
+    "start": "include (cmake/",
+    "count": 3,
+    "show": [[0,1],[2]],
+    "lines": [
+      "Include the bootstrap before declaring the project. It reads the name and version from the lock file.",
+      "Now load the dependencies. This makes YUP available to CMake."
+    ]
+  },
+  {
+    "title": "Build a stereo effect",
+    "kind": "code",
+    "file": "CMakeLists.txt",
+    "start": "yup_audio_plugin (",
+    "count": 17,
+    "show": [[0,1],[13,14],[15,16]],
+    "lines": [
+      "Give the plugin target our project name, gain.",
+      "Turn off the synth and mono flags. We're building a stereo effect.",
+      "Enable VST3 for the host, and standalone for the app."
+    ]
+  },
+  {
+    "title": "Compile the processor once",
+    "kind": "code",
+    "file": "CMakeLists.txt",
+    "start": "target_sources",
+    "count": 1,
+    "lines": [
+      "Add Stereo Gain dot C P P to gain shared. Both wrappers link this one copy of the processor."
+    ]
+  },
+  {
+    "chapter": "One processor, many formats",
+    "title": "Which formats can I build?",
+    "kind": "formats",
+    "lines": [
+      "Think of the shared target as the center of a patch bay. Each connection adds a different way to run exactly the same processor.",
+      "V S T three and clap are two different plugin interfaces. Both work on Mac, Windows and Linux. Choose the one your host can load.",
+      "For Logic on the Mac, you can build an Audio Unit. Audio Unit version three is packaged as an app extension, so its installation is different.",
+      "For Pro Tools, choose A A X on Mac or Windows. You'll need the separate A A X development kit before you can build that target.",
+      "L V two is another option, often used on Linux. YUP's support is still in progress, so check the features you need before shipping.",
+      "Standalone isn't a plugin format. It's an application with its own audio device settings. For this lesson, keep just standalone and V S T three enabled."
+    ]
+  },
+  {
+    "chapter": "The processor",
+    "title": "The factory is the handoff",
+    "kind": "code",
+    "file": "src/StereoGain.cpp",
+    "start": "extern \"C\"",
+    "count": 4,
+    "focus": [0, 2],
+    "lines": [
+      "Where a JUCE project has create plugin filter, YUP looks for create plugin processor.",
+      "Each call returns a fresh stereo gain processor. The wrapper owns it. Put the plugin on two tracks, and each gets its own instance."
+    ]
+  },
+  {
+    "chapter": "Set up Gain",
+    "title": "Register a Gain parameter",
+    "kind": "code",
+    "file": "src/StereoGain.cpp",
+    "start": "gain = yup::AudioParameterBuilder",
+    "count": 8,
+    "focus": [1, 3, 4, 7],
+    "lines": [
+      "In the processor constructor, use the audio parameter builder. The lowercase string is the parameter identifier. The name on the next line is what the user sees.",
+      "Give the host a stable numeric identifier too. Don't reuse it for a different control later, or a saved automation lane could drive the wrong thing.",
+      "Zero means silence. One leaves the sound alone. We'll start halfway between them, at point five.",
+      "Build the parameter, keep a pointer to it, and register it with the processor. Without that last call, the host won't list the control."
+    ]
+  },
+  {
+    "title": "Connect the editor",
+    "kind": "code",
+    "file": "src/StereoGain.cpp",
+    "start": "yup::AudioProcessorEditor* createEditor",
+    "count": 4,
+    "focus": [2],
+    "lines": [
+      "Return YUP's generic audio processor editor. It builds the controls from the registered parameters, so there's no separate slider or attachment to maintain."
+    ]
+  },
+  {
+    "title": "The knob sets the target",
+    "kind": "code",
+    "file": "src/StereoGain.cpp",
+    "start": "yup::AudioParameter::Ptr gain",
+    "count": 2,
+    "focus": [0, 1],
+    "lines": [
+      "If we jump straight from half gain to full gain in the middle of a note, we can hear a click.",
+      "So we keep a smoothed value next to the parameter. The knob tells us where we're going. The smoother remembers where we are."
+    ]
+  },
+  {
+    "title": "Smooth the gain over 20 ms",
+    "kind": "code",
+    "file": "src/StereoGain.cpp",
+    "start": "void prepareToPlay",
+    "count": 5,
+    "focus": [2, 3],
+    "lines": [
+      "In prepare to play, pass the smoother the sample rate and a ramp length of twenty milliseconds.",
+      "Start at the current knob position. That way, the first note doesn't fade in from silence."
+    ]
+  },
+  {
+    "title": "Processing a block",
+    "kind": "code",
+    "file": "src/StereoGain.cpp",
+    "start": "void processBlock",
+    "count": 5,
+    "focus": [0, 2, 3],
+    "lines": [
+      "Look at the argument to process block. In JUCE you'd get an audio buffer and a MIDI buffer. Here they're part of a single context.",
+      "Read the knob once per block. If it's moved, that value becomes the new target, not an instant change in volume.",
+      "Apply gain walks the ramp one sample at a time. If the block ends first, the smoother picks up where it left off in the next block."
+    ]
+  },
+  {
+    "chapter": "Configure and build",
+    "title": "Generate the build directory",
+    "kind": "code",
+    "file": "justfile",
+    "start": "configure:",
+    "count": 2,
+    "show": [[0,1]],
+    "lines": [
+      "Here's what just configure runs. CMake reads the current directory and writes Ninja rules for a Release build into the build folder. We haven't compiled the plugin yet."
+    ]
+  },
+  {
+    "title": "Build both wrappers",
+    "kind": "commands",
+    "show": [[0], [1], [2]],
+    "lines": [
+      "Run these commands from the tutorial root. On the first configure, allow time for the framework and the VST3 SDK to download.",
+      "Build the standalone target first. It produces Stereo Gain dot app in the build folder. Open it to check the editor.",
+      "Then build the VST3 target. Add the Release directory under build, VST3, to your host's scan paths. Rescan and insert Stereo Gain on a stereo track."
+    ]
+  },
+  {
+    "chapter": "Proof in the host",
+    "title": "Check the test output",
+    "kind": "terminal",
+    "lines": [
+      "Run just test. The processor test checks that the ramp continues across different block sizes. Now let's try the wrappers."
+    ]
+  },
+  {
+    "title": "Open the standalone",
+    "kind": "standalone",
+    "lines": [
+      "Here is the standalone application. Leave the gain at its default for the first comparison.",
+      "Opening the editor proves the app can launch. It doesn't tell us whether the VST3 processes the right signal."
+    ]
+  },
+  {
+    "title": "Measure, don't guess",
+    "kind": "reaper",
+    "lines": [
+      "In REAPER we load the built VST3 onto a stereo track. Render once with the effect bypassed, then again with it active.",
+      "Keep the track fader unchanged and normalization off. Otherwise the render could undo the exact level difference we're looking for."
+    ]
+  },
+  {
+    "chapter": "Listen to the result",
+    "title": "Half gain versus unity",
+    "kind": "compare",
+    "parameter": true,
+    "lines": [
+      "This time the effect stays on for both passes. Listen at point five, then at one.",
+      "At unity, the output matches the original track. Here we moved the knob between takes. Next time, we'll let REAPER automate it during playback."
+    ]
+  }
+  ]
+}

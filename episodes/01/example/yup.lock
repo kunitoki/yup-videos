@@ -1,0 +1,32 @@
+{
+  "lockVersion": 1,
+  "generator": "yup 0.2.0",
+  "manifestHash": "sha256-5b3c5a8bcceba7f7f893879651db810e3141afa87bc3fe5690b2beee4fe9a6b3",
+  "project": {
+    "name": "gain",
+    "version": "0.1.0",
+    "company": "YUP",
+    "bundleId": "audio.yup.StereoGain",
+    "url": "https://github.com/kunitoki/yup"
+  },
+  "plugin": {
+    "name": "StereoGain",
+    "bundleId": "audio.yup.StereoGain",
+    "description": "Adjustable stereo gain"
+  },
+  "yup": {
+    "source": "git",
+    "version": "2.0.1",
+    "git": "https://github.com/kunitoki/yup.git",
+    "commit": "7ba2d41b0b14dca4aa36b00fdc54e18ead4649f5"
+  },
+  "dependencies": [
+    "yup_gui",
+    "yup_gui_theme",
+    "yup_audio_processors",
+    "yup_audio_gui"
+  ],
+  "groups": {
+  },
+  "packages": []
+}
